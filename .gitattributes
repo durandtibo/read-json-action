@@ -3,12 +3,15 @@ test-data/crlf.json -text
 test-data/bom.json -text
 test-data/latin1.json -text
 
-# Archives (what `uses: owner/repo@ref` downloads) only ship what the action needs
-# (action.yaml, LICENSE, scripts/validate-json.py). `make check-export` checks the list.
-# Everything else (tests, fixtures, workflows, tooling) is left out. Last match wins.
-* export-ignore
-/action.yaml -export-ignore
-/LICENSE -export-ignore
-/scripts -export-ignore
-/scripts/* export-ignore
-/scripts/validate-json.py -export-ignore
+# Ship everything the action and the tools that read the release archive need, and ignore only the
+# directories that are not used at runtime. OpenSSF Scorecard, for example, reads the repository
+# through the GitHub tarball, which applies export-ignore, and reports README.md, SECURITY.md,
+# CODEOWNERS or the workflows as missing when they are ignored.
+# Keep the list short: dev/check_export.sh checks the required files, that these directories are not
+# exported and the size of the archive. When the action starts using a file of an ignored directory,
+# move it or stop ignoring the directory.
+/.make/ export-ignore
+/dev/ export-ignore
+/review/ export-ignore
+/test-data/ export-ignore
+/tests/ export-ignore

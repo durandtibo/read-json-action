@@ -49,13 +49,14 @@ maintainer helpers (`check_export.sh`), not part of the action. `review/` holds 
 - Keep input/output names, defaults, and descriptions consistent with `README.md`. Renaming or
   removing an input or output (`file-path`, `fail-on-error`, `json-content`,
   `is-valid-json`) is a breaking change and must be flagged.
-- Only ship what the action needs at runtime: files the action itself uses (`action.yaml`,
-  `LICENSE`, the scripts it calls) are exported, and `.gitattributes` marks everything else
-  `export-ignore`. When the action starts using a new file, un-ignore it there. Never make the
-  action read tests, fixtures or other repo files that are not exported. Check the exported set
-  with `make check-export` (`dev/check_export.sh`, which runs
-  `git archive --worktree-attributes HEAD | tar t`). When the exported set changes, update the
-  expected list in that script.
+- Ship everything by default and ignore only the directories that the action does not use at runtime
+  (`.gitattributes`: `.make/`, `dev/`, `review/`, `test-data/` and `tests/`). The archive is also
+  what tools such as OpenSSF Scorecard read (the GitHub tarball applies `export-ignore`), so
+  `README.md`, `CODEOWNERS` and `.github/` must stay in it. Do not ignore a small file to save
+  space. When the action starts using a new file, add it to `REQUIRED` in `dev/check_export.sh`; if
+  it is in an ignored directory, move it or stop ignoring the directory. Never make the action read
+  the ignored directories. Check the archive with `make check-export` (it runs on the committed
+  `HEAD`) or `git archive --worktree-attributes HEAD | tar t`.
 - Pass inputs to scripts through `env:`, never by interpolating them in `run:`.
 - Never interpolate file content into `run:` or workflow expressions; read it from disk.
 - Never print file content to the log.
@@ -85,7 +86,7 @@ Files are prefixed by role:
   - `ci-format.yaml`: formatting (`make format` leaves no change) and lint (`make lint`) checks.
   - `ci-python.yaml`: unit tests of `scripts/validate-json.py` (`make test`) on the OS matrix and the
     standard Python versions.
-  - `ci-export.yaml`: checks the exported set (`make check-export`, `dev/check_export.sh`).
+  - `ci-export.yaml`: checks the archive (`make check-export`, `dev/check_export.sh`).
   - `ci-action.yaml`: runs every case of `test-data/cases.json` with the action from this checkout
     (`uses: ./`), i.e. the version not released yet. With `use-released: true` it runs the released
     action (pinned by SHA) on the same cases.
@@ -172,8 +173,8 @@ Rules:
   Assert the outcome and the outputs (`is-valid-json`, empty `json-content`), not a log message.
   A negative case needs a positive run on the same runner before it, so it cannot pass for the
   wrong reason.
-- Check what is shipped: the exported set (`make check-export`) must contain every file the action
-  needs, because `uses: ./` runs the whole checkout and hides a missing file.
+- Check what is shipped: the archive (`make check-export`) must contain every file the action needs
+  and stay small, because `uses: ./` runs the whole checkout and hides a missing file.
 - Bound the cost: set `timeout-minutes`, `fail-fast: false` and `max-parallel` on matrix jobs. The
   general rows cross `os_matrix`; every other row is one cell, so a new edge case costs one job.
 - Put assertions shared by the local and released runs in one script (`scripts/test-helper.sh`),
