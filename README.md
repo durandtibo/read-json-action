@@ -137,6 +137,12 @@ action test, add a fixture to `test-data/` and a case to `test-data/cases.json`.
 `"general": true` runs on every Linux and macOS runner, the other cases run on one runner (or on the
 `*-latest` runners with `"os-sensitive": true`).
 
+## Signed release archives
+
+A workflow attaches a source archive and its Sigstore bundle (`.sigstore.json`) to each new
+release. Check a downloaded archive with
+`gh attestation verify <archive> --repo durandtibo/read-json-action`.
+
 ## License
 
 This project is licensed under the BSD 3-Clause License - see the [LICENSE](LICENSE) file
