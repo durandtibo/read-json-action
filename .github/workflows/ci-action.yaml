@@ -248,8 +248,8 @@ jobs:
           }
           for job_id in $job_ids; do
             # The job id is also the id of its check run.
-            if gh api --paginate "repos/$REPOSITORY/check-runs/$job_id/annotations" \
-              --jq '.[].message' | grep -qF "$marker"; then
+            if grep -qF "$marker" < <(gh api --paginate "repos/$REPOSITORY/check-runs/$job_id/annotations" \
+              --jq '.[].message'); then
               echo "::error::Job $job_id has an annotation created by file content"
               found=1
             fi
