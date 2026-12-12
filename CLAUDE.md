@@ -100,6 +100,8 @@ Files are prefixed by role:
   `python_versions_standard`.
 - `bot-*.yaml`: scheduled automation that opens PRs or acts on runs (format files, pin actions,
   sync `.make/`, cancel stale queued runs).
+- `release-sign-assets.yaml`: on a published release (or manually for a tag), attaches a signed
+  source archive (Sigstore bundle) to the release so the Scorecard Signed-Releases check has assets.
 - `security-*.yaml`: dependency review and OSSF Scorecard.
 
 Conventions:
